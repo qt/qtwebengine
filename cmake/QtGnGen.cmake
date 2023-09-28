@@ -72,9 +72,9 @@ if(GN_THREADS)
 endif()
 
 file(READ ${build_dir}/args.gn gn_arg_arg)
-STRING(REGEX REPLACE "\n" ";" print_arg_arg "${gn_arg_arg}")
-LIST(SORT print_arg_arg)
-STRING(REGEX REPLACE ";" "\n" print_arg_arg "${print_arg_arg}")
+string(REGEX REPLACE "\n" ";" print_arg_arg "${gn_arg_arg}")
+list(SORT print_arg_arg)
+string(REGEX REPLACE ";" "\n" print_arg_arg "${print_arg_arg}")
 list(JOIN gn_arg " " printArg)
 
 message("-- Running gn in ${build_dir}\n"

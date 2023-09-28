@@ -86,22 +86,6 @@ function(get_v8_arch result targetArch hostArch)
     endif()
 endfunction()
 
-function(get_gn_os result)
-    if(WIN32)
-        set(${result} "win" PARENT_SCOPE)
-    elseif(LINUX)
-        set(${result} "linux" PARENT_SCOPE)
-    elseif(MACOS)
-        set(${result} "mac" PARENT_SCOPE)
-    elseif(IOS)
-        set(${result} "ios" PARENT_SCOPE)
-    elseif(OHOS)
-        set(${result} "ohos" PARENT_SCOPE)
-    else()
-        message(DEBUG "Unrecognized OS")
-    endif()
-endfunction()
-
 function(get_gn_is_clang result)
     if(CLANG)
         set(${result} "true" PARENT_SCOPE)
@@ -137,27 +121,61 @@ function(get_ios_sysroot result arch)
     set(${result} ${sysroot} PARENT_SCOPE)
 endfunction()
 
-function(configure_gn_toolchain name cpu v8Cpu toolchainIn toolchainOut)
-    set(GN_TOOLCHAIN ${name})
+function(get_gn_string result value)
+    string(REPLACE "\\" "\\\\" value "${value}")
+    string(REPLACE "\"" "\\\"" value "${value}")
+    string(REPLACE "$" "\\$" value "${value}")
+    set(${result} "\"${value}\"" PARENT_SCOPE)
+endfunction()
 
-    foreach(x C CXX)
-       set(GN_${x}_COMPILER "${CMAKE_${x}_COMPILER}")
-       if(CMAKE_${x}_COMPILER_ARG1)
-         set(GN_${x}_COMPILER "${CMAKE_${x}_COMPILER} ${CMAKE_${x}_COMPILER_ARG1}")
-       endif()
+function(append_gn_compiler_args outList type)
+    if(NOT type STREQUAL "target" AND NOT type STREQUAL "host")
+        message(FATAL_ERROR "Unknown toolchain type: ${type}")
+    endif()
+    foreach(lang C CXX)
+        set(compiler_${lang} "${CMAKE_${lang}_COMPILER}")
+        if(CMAKE_${lang}_COMPILER_ARG1)
+            string(APPEND compiler_${lang} " ${CMAKE_${lang}_COMPILER_ARG1}")
+        endif()
     endforeach()
-
-    get_gn_os(GN_OS)
-    get_gn_is_clang(GN_IS_CLANG)
-    get_gn_is_mingw(GN_IS_MINGW)
+    set(extra_cflags "")
+    set(extra_cppflags "")
     if(QT_FEATURE_webengine_pass_extra_cmake_flags)
-        set(GN_EXTRA_C_FLAGS "${CMAKE_C_FLAGS}")
-        set(GN_EXTRA_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+        set(extra_cflags "${CMAKE_C_FLAGS}")
+        set(extra_cppflags "${CMAKE_CXX_FLAGS}")
     endif()
 
-    set(GN_CPU ${cpu})
-    set(GN_V8_CPU ${v8Cpu})
-    configure_file(${toolchainIn} ${toolchainOut}/BUILD.gn @ONLY)
+    set(args ${${outList}})
+    foreach(entry
+            cc:compiler_C
+            cxx:compiler_CXX
+            ld:compiler_CXX
+            ar:CMAKE_AR
+            nm:CMAKE_NM
+            extra_cflags:extra_cflags
+            extra_cppflags:extra_cppflags)
+        string(REPLACE ":" ";" entry "${entry}")
+        list(GET entry 0 name)
+        list(GET entry 1 var)
+        get_gn_string(value "${${var}}")
+        list(APPEND args "qtwebengine_${type}_${name}=${value}")
+    endforeach()
+    if(type STREQUAL "host")
+        get_gn_is_clang(is_clang)
+        get_gn_is_mingw(is_mingw)
+        list(APPEND args
+            qtwebengine_host_is_clang=${is_clang}
+            qtwebengine_host_is_mingw=${is_mingw}
+        )
+    endif()
+    set(${outList} "${args}" PARENT_SCOPE)
+endfunction()
+
+function(append_gn_host_args outList)
+    if(NOT QTWEBENGINE_HOST_GN_ARGS)
+        message(FATAL_ERROR "QTWEBENGINE_HOST_GN_ARGS is not set.")
+    endif()
+    set(${outList} ${${outList}} ${QTWEBENGINE_HOST_GN_ARGS} PARENT_SCOPE)
 endfunction()
 
 function(create_pkg_config_wrapper wrapperName wrapperCmd)
@@ -228,32 +246,6 @@ macro(create_pkg_config_host_wrapper buildDir)
             create_pkg_config_wrapper("${buildDir}/pkg-config-host_wrapper.sh" "${PKG_CONFIG_HOST_EXECUTABLE}")
             set(PKG_CONFIG_HOST_EXECUTABLE "${buildDir}/pkg-config-host_wrapper.sh")
         endif()
-endmacro()
-
-macro(setup_toolchains)
-    if(MSVC)
-        if(CLANG)
-            set(toolchain_in_file "BUILD.clang-cl.toolchain.gn.in")
-        else()
-            set(toolchain_in_file "BUILD.msvc.toolchain.gn.in")
-        endif()
-    else()
-        set(toolchain_in_file "BUILD.toolchain.gn.in")
-    endif()
-    get_gn_arch(gn_arch ${TEST_architecture_arch})
-    if(NOT CMAKE_CROSSCOMPILING) # delivered by hostBuild project
-        configure_gn_toolchain(host ${gn_arch} ${gn_arch}
-            ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/${toolchain_in_file}
-            ${buildDir}/host_toolchain)
-        configure_gn_toolchain(v8 ${gn_arch} ${gn_arch}
-            ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/${toolchain_in_file}
-            ${buildDir}/v8_toolchain)
-    endif()
-    configure_gn_toolchain(target ${gn_arch} ${gn_arch}
-        ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/${toolchain_in_file}
-        ${buildDir}/target_toolchain)
-    unset(gn_arch)
-    unset(toolchain_in_file)
 endmacro()
 
 macro(append_build_type_setup)
@@ -597,34 +589,37 @@ macro(append_toolchain_setup)
         endif()
         list(APPEND gnArgArg target_cpu="${target_cpu}")
         if(MINGW)
+            append_gn_compiler_args(gnArgArg target)
+            append_gn_compiler_args(gnArgArg host)
             list(APPEND gnArgArg
-                # note '/' prefix
-                custom_toolchain="/${buildDir}/target_toolchain:target"
-                host_toolchain="/${buildDir}/host_toolchain:host"
+                custom_toolchain="//qtwebengine/toolchain/gcc:target"
+                host_toolchain="//qtwebengine/toolchain/gcc:host"
                 host_cpu="${host_cpu}"
             )
         else()
-            #TODO: no point genrete this in buildDir, it is a fixed set of toolchain afterall
+            # cl.exe or clang-cl.exe is picked by is_clang
             list(APPEND gnArgArg
-                # note '/' prefix
-                custom_toolchain="/${buildDir}/target_toolchain:${target_cpu}"
-                host_toolchain="/${buildDir}/target_toolchain:${host_cpu}"
+                custom_toolchain="//qtwebengine/toolchain/msvc:${target_cpu}"
+                host_toolchain="//qtwebengine/toolchain/msvc:${host_cpu}"
             )
         endif()
         unset(host_cpu)
         unset(target_cpu)
     elseif(LINUX)
         get_gn_arch(cpu ${TEST_architecture_arch})
+        append_gn_compiler_args(gnArgArg target)
         list(APPEND gnArgArg
-            custom_toolchain="${buildDir}/target_toolchain:target"
-            host_toolchain="${buildDir}/host_toolchain:host"
+            custom_toolchain="//qtwebengine/toolchain/gcc:target"
+            host_toolchain="//qtwebengine/toolchain/gcc:host"
         )
         if(CMAKE_CROSSCOMPILING)
+            append_gn_host_args(gnArgArg)
             list(APPEND gnArgArg
-                v8_snapshot_toolchain="${buildDir}/v8_toolchain:v8"
+                v8_snapshot_toolchain="//qtwebengine/toolchain/gcc:v8"
                 target_cpu="${cpu}"
             )
         else()
+            append_gn_compiler_args(gnArgArg host)
             list(APPEND gnArgArg host_cpu="${cpu}")
         endif()
         if(CMAKE_SYSROOT)
@@ -651,10 +646,11 @@ macro(append_toolchain_setup)
         get_gn_arch(cpu ${TEST_architecture_arch})
         list(APPEND gnArgArg target_os="android" target_cpu="${cpu}")
         if(CMAKE_HOST_WIN32)
+            append_gn_host_args(gnArgArg)
             list(APPEND gnArgArg
-                host_toolchain="/${buildDir}/host_toolchain:host"
+                host_toolchain="//qtwebengine/toolchain/gcc:host"
                 host_cpu="x64"
-                v8_snapshot_toolchain="/${buildDir}/v8_toolchain:v8"
+                v8_snapshot_toolchain="//qtwebengine/toolchain/gcc:v8"
             )
         endif()
     elseif(OHOS)

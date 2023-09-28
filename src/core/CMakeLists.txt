@@ -18,14 +18,6 @@ add_subdirectory(tools/webenginedriver)
 add_subdirectory(tools/qwebengine_convert_dict)
 
 ##
-#   TOOLCHAIN SETUP
-##
-
-if(LINUX OR WIN32)
-    setup_toolchains()
-endif()
-
-##
 #   GN BUILD SETUP
 ##
 

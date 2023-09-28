@@ -56,6 +56,10 @@ if(CMAKE_CROSSCOMPILING AND NOT IOS AND NOT MACOS AND NOT WIN32)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_LIST_DIR}/host/CMakeLists.txt
     )
+    load_cache(${hostBuildDir} READ_WITH_PREFIX QTWEBENGINE_HOST_ GN_ARGS)
+    if(NOT QTWEBENGINE_HOST_GN_ARGS)
+        message(FATAL_ERROR "\nHost project did not provide GN_ARGS in ${hostBuildDir}")
+    endif()
     unset(hostResult)
     unset(hostOutput)
 endif()
