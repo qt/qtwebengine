@@ -71,14 +71,6 @@ add_dependencies(generate_pdf_attributions run_pdf_GnDone)
 add_dependencies(prepare_docs_Pdf generate_pdf_attributions)
 
 ##
-#   TOOLCHAIN SETUP
-##
-
-if(LINUX OR MINGW OR ANDROID OR WIN32)
-    setup_toolchains()
-endif()
-
-##
 #   GN BUILD SETUP
 ##
 

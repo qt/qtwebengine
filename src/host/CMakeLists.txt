@@ -26,23 +26,10 @@ get_gn_arch(target_arch ${GN_TARGET_CPU})
 get_gn_arch(host_arch ${TEST_architecture_arch})
 get_v8_arch(v8_arch ${target_arch} ${host_arch})
 
-set(moduleDirs "")
-if(QT_FEATURE_qtwebengine_build)
-    list(APPEND moduleDirs ${WEBENGINE_ROOT_BUILD_DIR}/src/core)
-endif()
-if(QT_FEATURE_qtpdf_build)
-    list(APPEND moduleDirs ${WEBENGINE_ROOT_BUILD_DIR}/src/pdf)
-endif()
-foreach(moduleDir ${moduleDirs})
-    configure_gn_toolchain(host ${host_arch} ${host_arch}
-        ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
-        ${moduleDir}/host_toolchain
-    )
-    configure_gn_toolchain(v8 ${v8_arch} ${target_arch}
-        ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
-        ${moduleDir}/v8_toolchain
-    )
-endforeach()
+set(gnArgArg "")
+append_gn_compiler_args(gnArgArg host)
+list(APPEND gnArgArg qtwebengine_v8_cpu="${v8_arch}")
+set(GN_ARGS "${gnArgArg}" CACHE INTERNAL "gn args of the host toolchains")
 
 # Skip for qtpdf(android)
 
