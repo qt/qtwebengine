@@ -48,6 +48,15 @@ if(QT_CONFIGURE_RUNNING)
     endfunction()
     function(qt_webengine_check_for_metal_toolchain)
     endfunction()
+    # qt_feature registers the feature as a known command line option
+    macro(qt_webengine_feature feature)
+        cmake_parse_arguments(arg "" "CONFIGURE_CHECK;MODULE" "" ${ARGN})
+        qt_feature(${feature} ${arg_UNPARSED_ARGUMENTS})
+        unset(arg_CONFIGURE_CHECK)
+        unset(arg_MODULE)
+        unset(arg_UNPARSED_ARGUMENTS)
+        unset(arg_KEYWORDS_MISSING_VALUES)
+    endmacro()
 else()
     find_package(Ninja ${QT_CONFIGURE_CHECK_ninja_version})
     find_package(Gn ${QT_REPO_MODULE_VERSION} EXACT)
@@ -657,8 +666,7 @@ set(QT_FEATURE_webengine_jumbo_file_merge_limit ${jumbo_merge_limit}
 qt_feature("webengine-jumbo-build" PUBLIC
     LABEL "Jumbo Build"
     PURPOSE "Enables support for jumbo build of core library"
-    AUTODETECT FALSE
-    ENABLE jumbo_merge_limit GREATER 0
+    AUTODETECT jumbo_merge_limit GREATER 0
 )
 qt_feature("webengine-developer-build" PRIVATE
     LABEL "Developer build"
@@ -670,15 +678,15 @@ qt_feature("webengine-pass-extra-flags" PRIVATE
     PURPOSE "Pass CMAKE_C_FLAGS and CMAKE_CXX_FLAGS to GN when building Chromium"
     AUTODETECT NO
 )
-qt_feature("webengine-system-re2" PRIVATE
-    LABEL "re2"
+qt_webengine_feature("webengine-system-re2" PRIVATE
+    MODULE QtWebEngine
     AUTODETECT FALSE
-    CONDITION UNIX AND TEST_re2
+    CONFIGURE_CHECK re2
 )
-qt_feature("webengine-system-icu" PRIVATE
-    LABEL "icu"
+qt_webengine_feature("webengine-system-icu" PRIVATE
+    MODULE QtWebEngine
     AUTODETECT FALSE
-    CONDITION UNIX AND ICU_FOUND
+    CONFIGURE_CHECK icu
 )
 qt_feature("webengine-system-libwebp" PRIVATE
     LABEL "libwebp, libwebpmux and libwebpdemux"
@@ -688,9 +696,9 @@ qt_feature("webengine-system-libopenjpeg2" PRIVATE
     LABEL "libopenjpeg2"
     CONDITION UNIX AND LIBOPENJP2_FOUND
 )
-qt_feature("webengine-system-opus" PRIVATE
-    LABEL "opus"
-    CONDITION UNIX AND OPUS_FOUND
+qt_webengine_feature("webengine-system-opus" PRIVATE
+    MODULE QtWebEngine
+    CONFIGURE_CHECK opus
 )
 qt_feature("webengine-system-ffmpeg" PRIVATE
     LABEL "ffmpeg"
@@ -706,9 +714,9 @@ qt_feature("webengine-system-snappy" PRIVATE
     LABEL "snappy"
     CONDITION UNIX AND TEST_webengine_system_snappy
 )
-qt_feature("webengine-system-glib" PRIVATE
-    LABEL "glib"
-    CONDITION UNIX AND GLIB_FOUND
+qt_webengine_feature("webengine-system-glib" PRIVATE
+    MODULE QtWebEngine
+    CONFIGURE_CHECK glib
 )
 qt_feature("webengine-system-zlib" PRIVATE
     LABEL "zlib"
@@ -785,14 +793,14 @@ qt_feature("webengine-system-libpci" PRIVATE
     CONDITION UNIX AND LIBPCI_FOUND
 )
 
-qt_feature("webengine-system-libudev" PRIVATE
-    LABEL "libudev"
-    CONDITION UNIX AND LIBUDEV_FOUND
+qt_webengine_feature("webengine-system-libudev" PRIVATE
+    MODULE QtWebEngine
+    CONFIGURE_CHECK libudev
 )
 
-qt_feature("webengine-system-openh264" PRIVATE
-    LABEL "openh264"
-    CONDITION UNIX AND OPENH264_FOUND
+qt_webengine_feature("webengine-system-openh264" PRIVATE
+    MODULE QtWebEngine
+    CONFIGURE_CHECK openh264
 )
 
 qt_feature("webengine-rust-build" PRIVATE
