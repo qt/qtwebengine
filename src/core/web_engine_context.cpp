@@ -1,5 +1,6 @@
 // Copyright (C) 2016 The Qt Company Ltd.
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+// Qt-Security score:significant reason:default
 
 #include "web_engine_context.h"
 
@@ -671,7 +672,7 @@ void WebEngineContext::addProfileAdapter(ProfileAdapter *profileAdapter)
     if (content::RenderProcessHost::run_renderer_in_process()){
         if (!m_profileAdapters.isEmpty())
             qFatal("Single mode supports only single profile.");
-        // there is only one profle therefore make it 'default'
+        // there is only one profile therefore make it 'default'
         m_defaultProfileAdapter.reset(profileAdapter);
     }
     m_profileAdapters.append(profileAdapter);
@@ -710,7 +711,7 @@ void WebEngineContext::destroy()
 
     // Delete the global object and thus custom profiles
     // In case of single process ~RenderProcessHostImpl (there is only one instance)
-    // is called expliclty by BrowserMainLoop::ShutdownThreadsAndCleanUp and requires browser context.
+    // is called explicitly by BrowserMainLoop::ShutdownThreadsAndCleanUp and requires browser context.
     // therefore delete browser context on PostMainMessageLoopRun.
     if (!content::RenderProcessHost::run_renderer_in_process()) {
         m_defaultProfileAdapter.reset();
@@ -722,7 +723,7 @@ void WebEngineContext::destroy()
     }
 
     // Handle any events posted by browser-context shutdown.
-    // This should deliver all nessesery calls of DeleteSoon from PostTask
+    // This should deliver all necessary calls of DeleteSoon from PostTask
     flushMessages();
 
     m_devtoolsServer.reset();
@@ -1305,7 +1306,7 @@ const char *qWebEngineChromiumVersion() noexcept
 
 const char *qWebEngineChromiumSecurityPatchVersion() noexcept
 {
-    return "141.0.7390.65"; // FIXME: Remember to update
+    return "142.0.7444.162"; // FIXME: Remember to update
 }
 
 QT_END_NAMESPACE

@@ -1,5 +1,6 @@
 // Copyright (C) 2016 The Qt Company Ltd.
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+// Qt-Security score:significant reason:default
 
 #include "permission_manager_qt.h"
 
@@ -673,7 +674,7 @@ void PermissionManagerQt::setTransientPermission(blink::PermissionType permissio
 
     permissionsForToken.push_back({requesting_origin, permission, granted});
 
-    // Render frame hosts get discarded often, so the map will eventualy fill up with junk unless
+    // Render frame hosts get discarded often, so the map will eventually fill up with junk unless
     // periodically cleaned. The number 25 was chosen arbitrarily.
     if (++m_transientWriteCount > 25) {
         content::GetUIThreadTaskRunner({})->PostTask(FROM_HERE,
