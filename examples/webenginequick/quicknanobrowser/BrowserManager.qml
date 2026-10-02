@@ -31,7 +31,8 @@ QtObject {
     }
     function load(url) {
         let browserWindow = createWindow(manager.defaultProfilePrototype.instance());
-        browserWindow.currentWebView.url = url;
+        browserWindow.currentWebView.url = Qt.resolvedUrl("disclaimer.html");
+        browserWindow.createBackgroundTab(url);
     }
 
     Component.onCompleted: {

@@ -17,7 +17,7 @@ StackLayout {
     // appSettings from BrowserWindow, which declares the custom properties.
     required property var browserSettings
     readonly property BrowserTab currentTab: root.currentIndex < root.count ? root.children[root.currentIndex] as BrowserTab : null
-    readonly property url newTabUrl: "chrome://qt?example=Quick Nano Browser"
+    readonly property url newTabUrl: "chrome://qt"
 
     signal linkHovered(url hoveredUrl)
     signal fullScreenToggled(bool toggleOn)

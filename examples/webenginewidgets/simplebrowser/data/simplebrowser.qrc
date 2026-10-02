@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>AppLogoColor.png</file>
+        <file>disclaimer.html</file>
         <file>ninja.png</file>
     </qresource>
     <qresource prefix="/">

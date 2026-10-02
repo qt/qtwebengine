@@ -4,6 +4,7 @@
 #include "browser.h"
 #include "browserwindow.h"
 #include "tabwidget.h"
+#include "webview.h"
 #include <QApplication>
 #include <QLoggingCategory>
 #include <QWebEngineProfile>
@@ -18,7 +19,7 @@ QUrl commandLineUrlArgument()
         if (!arg.startsWith(u'-'))
             return QUrl::fromUserInput(arg);
     }
-    return QUrl(u"chrome://qt?example=Simple Browser"_s);
+    return QUrl(u"chrome://qt"_s);
 }
 
 bool isSingleProcessMode()
@@ -52,7 +53,8 @@ int main(int argc, char **argv)
     Browser browser;
     bool offTheRecord = isSingleProcessMode();
     BrowserWindow *window = browser.createHiddenWindow(offTheRecord);
-    window->tabWidget()->setUrl(url);
+    window->tabWidget()->setUrl(QUrl(u"qrc:/disclaimer.html"_s));
+    window->tabWidget()->createBackgroundTab()->setUrl(url);
     window->show();
     return app.exec();
 }

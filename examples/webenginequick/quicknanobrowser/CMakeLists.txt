@@ -62,6 +62,7 @@ qt_add_qml_module(quicknanobrowser
     SOURCES
         utils.h
     RESOURCES
+        disclaimer.html
         icons/3rdparty/go-next.png
         icons/3rdparty/go-previous.png
         icons/3rdparty/process-stop.png

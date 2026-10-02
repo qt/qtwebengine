@@ -45,6 +45,7 @@ target_link_libraries(simplebrowser PUBLIC
 # Resources:
 set(simplebrowser_resource_files
     "data/AppLogoColor.png"
+    "data/disclaimer.html"
     "data/ninja.png"
 )
 

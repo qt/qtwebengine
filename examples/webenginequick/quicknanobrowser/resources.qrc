@@ -16,6 +16,7 @@
         <file>SslDialog.qml</file>
         <file>WebAuthDialog.qml</file>
         <file>qmldir</file>
+        <file>disclaimer.html</file>
         <file>icons/3rdparty/go-next.png</file>
         <file>icons/3rdparty/go-previous.png</file>
         <file>icons/3rdparty/process-stop.png</file>

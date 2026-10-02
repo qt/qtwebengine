@@ -156,6 +156,10 @@ ApplicationWindow {
         visible: false
     }
 
+    function createBackgroundTab(url) {
+        return tabLayout.createTab(win.currentWebView.profile, false, url);
+    }
+
     function onDownloadRequested(download) {
         downloadView.pendingDownloadRequest = download;
         downloadAcceptDialog.visible = true;
