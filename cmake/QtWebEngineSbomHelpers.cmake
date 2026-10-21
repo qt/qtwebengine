@@ -73,6 +73,9 @@ function(qt_webengine_sbom_project_end)
     string(TOLOWER ${project_name} project_name_lower)
     set(chromium_project_name QtWebEngine-Chromium-${project_name})
     string(TOLOWER ${chromium_project_name} chromium_project_name_lower)
+    set(chromium_package_prefix Qt${project_name}-Chromium)
+    set(chromium_root_package_spdx_id
+        "SPDXRef-Package-${chromium_package_prefix}-Internal-Components")
     qt_internal_sbom_get_project_supplier_url(supplier_url)
     qt_internal_sbom_compute_project_namespace(doc_namespace SUPPLIER_URL ${supplier_url}
         PROJECT_NAME ${chromium_project_name_lower})
@@ -118,8 +121,9 @@ file(INSTALL \"${output_spdx_file_path}\" DESTINATION \"\${CMAKE_INSTALL_PREFIX}
         while(NOT "${cmake_to_gn_dep_pairs}" STREQUAL "")
             list(POP_FRONT cmake_to_gn_dep_pairs cmake_target gn_target)
             qt_internal_sbom_get_target_spdx_id("${cmake_target}" cmake_spdx_id)
-            qt_internal_sbom_get_sanitized_spdx_id(gn_spdx_id
-                "SPDXRef-${chromium_project_name}-${gn_target}")
+            # note the 'Chromium' document has no per GN target packages, every artifact contains the
+            # root package with all Chromium dependencies
+            qt_internal_sbom_get_sanitized_spdx_id(gn_spdx_id "${chromium_root_package_spdx_id}")
             set(relationship "${cmake_spdx_id} CONTAINS ${document_ref_spdx_id}:${gn_spdx_id}")
             qt_internal_extend_target(${cmake_target}
                 SBOM_RELATIONSHIPS
@@ -139,7 +143,7 @@ file(INSTALL \"${output_spdx_file_path}\" DESTINATION \"\${CMAKE_INSTALL_PREFIX}
 
         # Reference to external document. Only in SPDX format.
         qt_internal_sbom_get_external_document_ref_spdx_id(${chromium_project_name_lower} document_ref_spdx_id)
-        set(external_package_spdx_id "SPDXRef-${chromium_project_name}-Internal-Components")
+        set(external_package_spdx_id "${chromium_root_package_spdx_id}")
         qt_internal_sbom_add_external_reference(
             EXTERNAL_DOCUMENT_FILE_PATH "${INSTALL_ARCHDATADIR}/sbom/${external_output_file_name}"
             EXTERNAL_DOCUMENT_SPDX_ID "${document_ref_spdx_id}"
