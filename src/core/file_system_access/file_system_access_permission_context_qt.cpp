@@ -210,6 +210,10 @@ const struct
     { kNoBasePathKey, FILE_PATH_LITERAL("/dev"), kBlockAllChildren },
     { kNoBasePathKey, FILE_PATH_LITERAL("/sys"), kBlockAllChildren },
     { kNoBasePathKey, FILE_PATH_LITERAL("/proc"), kBlockAllChildren },
+    // And runtime data in /run, including per-session runtime directories
+    // (/run/user/<uid>, the default $XDG_RUNTIME_DIR), see
+    // crbug.com/577376424.
+    { kNoBasePathKey, FILE_PATH_LITERAL("/run"), kBlockAllChildren },
     // Block ~/.dbus as well, just in case, although there probably isn't much a
     // website can do with access to that directory and its contents.
     { base::DIR_HOME, FILE_PATH_LITERAL(".dbus"), kBlockAllChildren },
