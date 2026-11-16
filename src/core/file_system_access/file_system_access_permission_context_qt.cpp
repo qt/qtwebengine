@@ -345,27 +345,68 @@ base::FilePath NormalizeFilePathForBlocklist(const base::FilePath& path,
   return normalized_path;
 }
 
+// Returns true if `child_components` is the same as or a descendant of
+// `parent_components`, ignoring case differences.
+bool IsPathOrDescendantIgnoreCase(
+    const std::vector<base::FilePath::StringType>& parent_components,
+    const std::vector<base::FilePath::StringType>& child_components) {
+  if (parent_components.empty() ||
+      parent_components.size() > child_components.size()) {
+    return false;
+  }
+
+  return std::equal(parent_components.begin(), parent_components.end(),
+                    child_components.begin(),
+                    base::FilePath::CompareEqualIgnoreCase);
+}
+
+// Returns true if `child_path` is the same as or a descendant of
+// `parent_path`, ignoring case differences. Unlike
+// `base::FilePath::IsParent()`, this handles case-variant paths returned by
+// native pickers on case-insensitive filesystems.
+bool IsPathOrDescendantIgnoreCase(
+    const base::FilePath& parent_path,
+    const std::vector<base::FilePath::StringType>& parent_components,
+    const base::FilePath& child_path) {
+  // Fast path: Exact match or case-sensitive parent match.
+  if (child_path == parent_path || parent_path.IsParent(child_path)) {
+    return true;
+  }
+  return IsPathOrDescendantIgnoreCase(parent_components,
+                                      child_path.GetComponents());
+}
+
+// Returns true if `parent_components` is a strict parent of
+// `child_components`, ignoring case differences.
+bool IsParentIgnoreCase(
+    const std::vector<base::FilePath::StringType>& parent_components,
+    const std::vector<base::FilePath::StringType>& child_components) {
+  return parent_components.size() < child_components.size() &&
+         IsPathOrDescendantIgnoreCase(parent_components, child_components);
+}
+
 bool ShouldBlockAccessToPath(const base::FilePath &check_path,
                              HandleType handle_type,
                              FileSystemAccessPermissionContextQt::UserAction user_action)
 {
     DCHECK(!check_path.empty());
     DCHECK(check_path.IsAbsolute());
-
+    base::FilePath checked_path = NormalizeFilePathForBlocklist(check_path);
 #if BUILDFLAG(IS_WIN)
     // On Windows, local UNC paths are rejected, as UNC path can be written in a
     // way that can bypass the blocklist.
     // Copied from chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc
-    if (MaybeIsLocalUNCPath(check_path)) {
+    if (MaybeIsLocalUNCPath(checked_path)) {
         return true;
     }
 #endif
-
+    std::vector<base::FilePath::StringType> checked_path_components =
+        checked_path.GetComponents();
     base::FilePath nearest_ancestor;
     int nearest_ancestor_path_key = kNoBasePathKey;
+    std::vector<base::FilePath::StringType> nearest_ancestor_components;
     BlockType nearest_ancestor_block_type = kDontBlockChildren;
 
-    base::FilePath checked_path = check_path;
     for (const auto &block : kBlockedPaths) {
         base::FilePath blocked_path;
         if (block.base_path_key != kNoBasePathKey) {
@@ -379,24 +420,24 @@ bool ShouldBlockAccessToPath(const base::FilePath &check_path,
         }
 
        blocked_path = NormalizeFilePathForBlocklist(blocked_path);
-       checked_path = NormalizeFilePathForBlocklist(checked_path);
 
-        if (checked_path == blocked_path || checked_path.IsParent(blocked_path)) {
+       std::vector<base::FilePath::StringType> blocked_components =
+           blocked_path.GetComponents();
+        if (IsPathOrDescendantIgnoreCase(checked_path_components, blocked_components)) {
             VLOG(1) << "Blocking access to " << checked_path << " because it is a parent of "
                     << blocked_path << " (" << block.base_path_key << ")";
             return true;
         }
 
-        if (blocked_path.IsParent(checked_path)
-            && (nearest_ancestor.empty() || nearest_ancestor.IsParent(blocked_path))) {
+        if (IsParentIgnoreCase(blocked_components, checked_path_components) &&
+            (nearest_ancestor.empty() ||
+            IsParentIgnoreCase(nearest_ancestor_components, blocked_components))) {
             nearest_ancestor = blocked_path;
+            nearest_ancestor_components = std::move(blocked_components);
             nearest_ancestor_path_key = block.base_path_key;
             nearest_ancestor_block_type = block.type;
         }
     }
-
-    std::vector<base::FilePath::StringType> check_path_components =
-        check_path.GetComponents();
 
     // Checks if the path components contain the components of the suffix rule.
     // For example, if the rule is `.git/hooks`, it will block paths like
@@ -412,17 +453,17 @@ bool ShouldBlockAccessToPath(const base::FilePath &check_path,
         continue;
       }
 
-      auto suffix_it = check_path_components.begin();
+      auto suffix_it = checked_path_components.begin();
       while (true) {
-        suffix_it = std::search(suffix_it, check_path_components.end(), suffix_components.begin(),
+        suffix_it = std::search(suffix_it, checked_path_components.end(), suffix_components.begin(),
                          suffix_components.end(),
                          base::FilePath::CompareEqualIgnoreCase);
-        if (suffix_it == check_path_components.end()) {
+        if (suffix_it == checked_path_components.end()) {
           break;
         }
 
-        base::FilePath current_path = base::FilePath(check_path_components[0]);
-        for (auto path_it = check_path_components.begin() + 1;
+        base::FilePath current_path = base::FilePath(checked_path_components[0]);
+        for (auto path_it = checked_path_components.begin() + 1;
              path_it != suffix_it + suffix_components.size(); ++path_it) {
           current_path = current_path.Append(*path_it);
         }
@@ -434,13 +475,13 @@ bool ShouldBlockAccessToPath(const base::FilePath &check_path,
           continue;
         }
 
-        if (check_path == current_path || check_path.IsParent(current_path)) {
+        if (checked_path == current_path || checked_path.IsParent(current_path)) {
           LOG(ERROR) << "Blocking access to " << check_path
                    << " because it is a parent of " << current_path;
           return true;
         }
 
-        if (current_path.IsParent(check_path) &&
+        if (current_path.IsParent(checked_path) &&
             (nearest_ancestor.empty() || nearest_ancestor.IsParent(current_path))) {
           nearest_ancestor = current_path;
           nearest_ancestor_block_type = suffix.type;
