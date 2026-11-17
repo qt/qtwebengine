@@ -60,17 +60,33 @@ function(transform_cmake_compile_options_for_gn out_var compile_options_var)
     set(${out_var} ${out_flags} PARENT_SCOPE)
 endfunction()
 
-# Extracts the version of the last Chromium security patch level from the CHROMIUM_VERSION
-function(get_chromium_security_patch_version out_var)
+function(get_chromium_version_file_content out_var)
     set(version_file "${WEBENGINE_ROOT_SOURCE_DIR}/CHROMIUM_VERSION")
     if(NOT EXISTS "${version_file}")
         message(FATAL_ERROR "\nCould not find ${version_file}.\n")
     endif()
     file(READ "${version_file}" version_file_content)
+    set(${out_var} "${version_file_content}" PARENT_SCOPE)
+endfunction()
+
+# Extracts the Chromium security patch level from the CHROMIUM_VERSION file
+function(get_chromium_security_patch_version out_var)
+    get_chromium_version_file_content(version_file_content)
     if(NOT version_file_content MATCHES
         "Patched with security patches up to Chromium version:[ \t]*([0-9]+(\\.[0-9]+)+)")
         message(FATAL_ERROR
-            "\nCould not parse security patch version out of ${version_file}.\n")
+            "\nCould not parse security patch version out of CHROMIUM_VERSION file.\n")
+    endif()
+    set(${out_var} ${CMAKE_MATCH_1} PARENT_SCOPE)
+endfunction()
+
+# Extracts the Chromium version the sources are based on from the CHROMIUM_VERSION file
+function(get_chromium_base_version out_var)
+    get_chromium_version_file_content(version_file_content)
+    if(NOT version_file_content MATCHES
+        "Based on Chromium version:[ \t]*([0-9]+(\\.[0-9]+)+)")
+        message(FATAL_ERROR
+            "\nCould not parse Chromium base version out of CHROMIUM_VERSION file.\n")
     endif()
     set(${out_var} ${CMAKE_MATCH_1} PARENT_SCOPE)
 endfunction()

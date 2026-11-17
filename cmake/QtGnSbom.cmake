@@ -31,6 +31,9 @@ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR})
 
 find_package(Gn ${QT_REPO_MODULE_VERSION} EXACT MODULE REQUIRED)
 
+get_chromium_base_version(chromium_version)
+get_chromium_security_patch_version(chromium_security_patch_version)
+
 if(DEFINED ENV{QT_WEBENGINE_VERBOSE_SBOM_OUTPUT})
     set(SCRIPT_VERBOSE "--verbose")
 else()
@@ -46,6 +49,8 @@ execute_process(
         --package-id ${PACKAGE_ID}
         --namespace "${DOC_NAMESPACE}"
         --sbom-format "${SBOM_FORMAT}"
+        --chromium-version ${chromium_version}
+        --chromium-security-patch-version ${chromium_security_patch_version}
         ${SCRIPT_VERBOSE}
         "${OUTPUT}"
     RESULT_VARIABLE gn_result
