@@ -30,8 +30,8 @@ private Q_SLOTS:
 
 void tst_QWebEngineWebAuthUxRequest::basic() {
 #ifdef Q_OS_WIN
-    // FIXME
-    QSKIP("This test currently hangs indefinitely on Windows");
+    // Windows shows its own WebAuthn UI, so webAuthUxRequested is not emitted.
+    QSKIP("Windows uses the native WebAuthn UI instead of QWebEngineWebAuthUxRequest");
 #endif
     QWebEnginePage page;
     QSignalSpy spy(&page, &QWebEnginePage::webAuthUxRequested);
@@ -62,8 +62,8 @@ public Q_SLOTS:
 void tst_QWebEngineWebAuthUxRequest::noCrashOnExit()
 {
 #ifdef Q_OS_WIN
-    // FIXME
-    QSKIP("This test currently hangs indefinitely on Windows");
+    // Windows shows its own WebAuthn UI, so webAuthUxRequested is not emitted.
+    QSKIP("Windows uses the native WebAuthn UI instead of QWebEngineWebAuthUxRequest");
 #endif
     TestPage page;
     QSignalSpy spy(&page, &QWebEnginePage::webAuthUxRequested);

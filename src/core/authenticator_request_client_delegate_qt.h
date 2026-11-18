@@ -58,6 +58,8 @@ public:
     void StopObserving(device::FidoRequestHandlerBase *requestHandler) override;
 
     // device::FidoRequestHandlerBase::Observer overrides:
+    bool
+    EmbedderControlsAuthenticatorDispatch(const device::FidoAuthenticator &authenticator) override;
     // This method will not be invoked until the observer is set.
     void OnTransportAvailabilityEnumerated(
             device::FidoRequestHandlerBase::TransportAvailabilityInfo data) override;
@@ -76,6 +78,7 @@ public:
 private:
     content::RenderFrameHost *m_renderFrameHost;
     bool m_isUiDisabled = false;
+    bool m_isNativeWindowsUiShown = false;
 
     base::OnceClosure m_cancelCallback;
     base::RepeatingClosure m_startOverCallback;

@@ -48,7 +48,7 @@ void AuthenticatorRequestClientDelegateQt::SetRelyingPartyId(const std::string &
 bool AuthenticatorRequestClientDelegateQt::DoesBlockRequestOnFailure(
         InterestingFailureReason reason)
 {
-    if (m_isUiDisabled)
+    if (m_isUiDisabled || m_isNativeWindowsUiShown)
         return false;
 
     switch (reason) {
@@ -176,6 +176,20 @@ void AuthenticatorRequestClientDelegateQt::StopObserving(
     requestHandlerObservation.Reset();
 }
 
+bool AuthenticatorRequestClientDelegateQt::EmbedderControlsAuthenticatorDispatch(
+        const device::FidoAuthenticator &authenticator)
+{
+    Q_UNUSED(authenticator);
+    if (m_isUiDisabled) {
+        // There is no UI to handle request dispatch.
+        return false;
+    }
+
+    // Qt has no passkey autofill UI. Keep passive (conditional) requests from opening an
+    // authenticator, such as the Windows dialog, when the page loads.
+    return m_dialogController->uiPresentation() == UIPresentation::kAutofill;
+}
+
 // This method will not be invoked until the observer is set.
 void AuthenticatorRequestClientDelegateQt::OnTransportAvailabilityEnumerated(
         device::FidoRequestHandlerBase::TransportAvailabilityInfo data)
@@ -185,6 +199,13 @@ void AuthenticatorRequestClientDelegateQt::OnTransportAvailabilityEnumerated(
     if (m_isUiDisabled
         || m_dialogController->state() != QWebEngineWebAuthUxRequest::WebAuthUxState::NotStarted)
         return;
+
+    // Windows shows its own WebAuthn UI for security keys, PINs and Windows Hello, and Chromium
+    // dispatches the request to it directly. Don't show a second dialog on top of it.
+    if (data.has_win_native_api_authenticator) {
+        m_isNativeWindowsUiShown = true;
+        return;
+    }
 
     // Start WebAuth UX
     // we may need to pass data as well. for SelectAccount and SupportPin it is not required,
