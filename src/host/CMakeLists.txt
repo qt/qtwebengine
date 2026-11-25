@@ -26,33 +26,24 @@ get_gn_arch(target_arch ${GN_TARGET_CPU})
 get_gn_arch(host_arch ${TEST_architecture_arch})
 get_v8_arch(v8_arch ${target_arch} ${host_arch})
 
-set(buildDir ${CMAKE_CURRENT_BINARY_DIR})
-configure_gn_toolchain(host ${host_arch} ${host_arch}
-    ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
-    ${buildDir}/host_toolchain
-)
-configure_gn_toolchain(v8 ${v8_arch} ${target_arch}
-    ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
-    ${buildDir}/v8_toolchain)
-
+set(moduleDirs "")
 if(QT_FEATURE_qtwebengine_build)
-    install(FILES ${buildDir}/host_toolchain/BUILD.gn
-        DESTINATION ${WEBENGINE_ROOT_BUILD_DIR}/src/core/host_toolchain
-    )
-    install(FILES ${buildDir}/v8_toolchain/BUILD.gn
-        DESTINATION ${WEBENGINE_ROOT_BUILD_DIR}/src/core/v8_toolchain
-    )
+    list(APPEND moduleDirs ${WEBENGINE_ROOT_BUILD_DIR}/src/core)
 endif()
 if(QT_FEATURE_qtpdf_build)
-    install(FILES ${buildDir}/host_toolchain/BUILD.gn
-        DESTINATION ${WEBENGINE_ROOT_BUILD_DIR}/src/pdf/host_toolchain
-    )
-    install(FILES ${buildDir}/v8_toolchain/BUILD.gn
-        DESTINATION ${WEBENGINE_ROOT_BUILD_DIR}/src/pdf/v8_toolchain
-    )
+    list(APPEND moduleDirs ${WEBENGINE_ROOT_BUILD_DIR}/src/pdf)
 endif()
+foreach(moduleDir ${moduleDirs})
+    configure_gn_toolchain(host ${host_arch} ${host_arch}
+        ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
+        ${moduleDir}/host_toolchain
+    )
+    configure_gn_toolchain(v8 ${v8_arch} ${target_arch}
+        ${WEBENGINE_ROOT_SOURCE_DIR}/src/host/BUILD.toolchain.gn.in
+        ${moduleDir}/v8_toolchain
+    )
+endforeach()
 
-# TODO: this could be run as part of main configure with execute_process
 # Skip for qtpdf(android)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL GNU AND TEST_architecture_arch STREQUAL "x86_64"
