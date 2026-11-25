@@ -19,6 +19,48 @@ if(NOT QT_FEATURE_qtwebengine_build AND NOT QT_FEATURE_qtpdf_build)
 endif()
 
 ##
+#  HOST PROJECT
+##
+
+if(CMAKE_CROSSCOMPILING AND NOT IOS AND NOT MACOS AND NOT WIN32)
+
+    if(NOT Gn_FOUND)
+        message(FATAL_ERROR "\nHost gn not found - cross compilation not possible")
+    endif()
+
+    set(hostBuildDir ${CMAKE_CURRENT_BINARY_DIR}/host)
+    message(STATUS "Configuring host project in ${hostBuildDir}")
+    execute_process(
+        COMMAND ${CMAKE_COMMAND}
+            -S ${CMAKE_CURRENT_LIST_DIR}/host
+            -B ${hostBuildDir}
+            -G ${CMAKE_GENERATOR}
+            "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+            "-DCMAKE_TOOLCHAIN_FILE=${QT_HOST_PATH_CMAKE_DIR}/Qt6/qt.toolchain.cmake"
+            -DQT_USE_ORIGINAL_COMPILER=ON
+            "-DWEBENGINE_ROOT_BUILD_DIR=${PROJECT_BINARY_DIR}"
+            "-DWEBENGINE_ROOT_SOURCE_DIR=${WEBENGINE_ROOT_SOURCE_DIR}"
+            -DGN_TARGET_CPU=${TEST_architecture_arch}
+            -DCMAKE_C_FLAGS=
+            -DCMAKE_CXX_FLAGS=
+            -DQT_FEATURE_qtwebengine_build=${QT_FEATURE_qtwebengine_build}
+            -DQT_FEATURE_qtpdf_build=${QT_FEATURE_qtpdf_build}
+            -DGCC_LEGACY_SUPPORT=${QT_FEATURE_webengine_gcc_legacy_support}
+        RESULT_VARIABLE hostResult
+        OUTPUT_VARIABLE hostOutput
+        ERROR_VARIABLE hostOutput
+    )
+    if(NOT hostResult EQUAL 0)
+        message(FATAL_ERROR "\nHost project configuration failed:\n${hostOutput}")
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_LIST_DIR}/host/CMakeLists.txt
+    )
+    unset(hostResult)
+    unset(hostOutput)
+endif()
+
+##
 #  MODULES
 ##
 
@@ -110,41 +152,6 @@ endif()
 string(REGEX REPLACE "(.)" "\\\\\\1" path_to_match "${installDir}")
 if(NOT Gn_FOUND OR Gn_EXECUTABLE MATCHES "^${path_to_match}")
     set(INSTALL_GN 1 CACHE INTERNAL "")
-endif()
-
-##
-#  HOST PROJECT
-##
-
-if(CMAKE_CROSSCOMPILING AND NOT IOS AND NOT MACOS AND NOT WIN32)
-
-    if(NOT Gn_FOUND)
-        message(FATAL_ERROR "\nHost gn not found - cross compilation not possible")
-    endif()
-
-    externalproject_add(hostBuild
-        SOURCE_DIR  ${CMAKE_CURRENT_LIST_DIR}/host
-        BINARY_DIR  ${CMAKE_CURRENT_BINARY_DIR}/host
-        PREFIX      host
-        USES_TERMINAL_BUILD TRUE
-        EXCLUDE_FROM_ALL TRUE
-        CMAKE_ARGS -DCMAKE_TOOLCHAIN_FILE=${QT_HOST_PATH_CMAKE_DIR}/Qt6/qt.toolchain.cmake
-                   -DQT_USE_ORIGINAL_COMPILER=ON
-                   -DWEBENGINE_ROOT_BUILD_DIR=${PROJECT_BINARY_DIR}
-                   -DWEBENGINE_ROOT_SOURCE_DIR=${WEBENGINE_ROOT_SOURCE_DIR}
-                   -DGN_TARGET_CPU=${TEST_architecture_arch}
-                   -DCMAKE_C_FLAGS=
-                   -DCMAKE_CXX_FLAGS=
-                   -DQT_FEATURE_qtwebengine_build=${QT_FEATURE_qtwebengine_build}
-                   -DQT_FEATURE_qtpdf_build=${QT_FEATURE_qtpdf_build}
-                   -DGCC_LEGACY_SUPPORT=${QT_FEATURE_webengine_gcc_legacy_support}
-    )
-    if(QT_FEATURE_qtwebengine_build)
-        add_dependencies(run_core_GnReady hostBuild)
-    endif()
-    if(QT_FEATURE_qtpdf_build)
-        add_dependencies(run_pdf_GnReady hostBuild)
-    endif()
 endif()
 
 # install gn for cross build
