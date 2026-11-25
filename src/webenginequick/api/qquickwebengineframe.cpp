@@ -36,7 +36,7 @@ QList<QQuickWebEngineFrame> QQuickWebEngineFrame::children() const
 
 void QQuickWebEngineFrame::runJavaScript(const QString &script, const QJSValue &callback)
 {
-    QWebEngineFrame::runJavaScript(script, QWebEngineScript::MainWorld, callback);
+    runJavaScript(script, QWebEngineScript::MainWorld, callback);
 }
 
 void QQuickWebEngineFrame::runJavaScript(const QString &script, quint32 worldId,
