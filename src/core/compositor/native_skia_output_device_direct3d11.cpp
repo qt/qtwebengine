@@ -4,7 +4,7 @@
 
 #include "native_skia_output_device_direct3d11.h"
 
-#include <QtCore/private/qsystemerror_p.h>
+#include "base/logging.h"
 #include <QtQuick/qquickwindow.h>
 #include <QtQuick/qsgtexture.h>
 
@@ -82,9 +82,9 @@ QSGTexture *NativeSkiaOutputDeviceDirect3D11::texture(QQuickWindow *win, uint32_
     ID3D11Texture2D *qtTexture = nullptr;
     hr = device1->OpenSharedResource1(sharedHandle, IID_PPV_ARGS(&qtTexture));
     if (FAILED(hr)) {
-        qWarning("D3D: Failed to share D3D11 texture (%ls). This will result in failed rendering. "
+        qWarning("D3D: Failed to share D3D11 texture (%s). This will result in failed rendering. "
                  "Report the bug, and try restarting with QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu",
-                 qUtf16Printable(QSystemError::windowsComString(hr)));
+                 logging::SystemErrorCodeToString(hr).c_str());
         ::CloseHandle(sharedHandle);
         return nullptr;
     }

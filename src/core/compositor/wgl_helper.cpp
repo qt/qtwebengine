@@ -4,7 +4,7 @@
 
 #include "wgl_helper.h"
 
-#include <QtCore/private/qsystemerror_p.h>
+#include "base/logging.h"
 #include <QtGui/qopenglcontext.h>
 #include <QtGui/qopenglfunctions.h>
 
@@ -47,14 +47,14 @@ WGLHelper::WGLHelper() : m_functions(new WGLHelper::WGLFunctions())
 
     hr = CreateDXGIFactory(IID_PPV_ARGS(&m_factory));
     if (FAILED(hr)) {
-        qFatal("WGL: Failed to create DXGI Factory: %ls",
-               qUtf16Printable(QSystemError::windowsComString(hr)));
+        qFatal("WGL: Failed to create DXGI Factory: %s",
+               logging::SystemErrorCodeToString(hr).c_str());
     }
 
     hr = m_factory->EnumAdapters(0, &m_adapter);
     if (FAILED(hr)) {
-        qFatal("WGL: Failed to enumerate adapters: %ls",
-               qUtf16Printable(QSystemError::windowsComString(hr)));
+        qFatal("WGL: Failed to enumerate adapters: %s",
+               logging::SystemErrorCodeToString(hr).c_str());
     }
 
     uint devFlags = 0;
@@ -67,14 +67,14 @@ WGLHelper::WGLHelper() : m_functions(new WGLHelper::WGLFunctions())
                            featureLevels, std::size(featureLevels), D3D11_SDK_VERSION, &m_device,
                            /*pFeatureLevel=*/nullptr, &m_immediateContext);
     if (FAILED(hr)) {
-        qFatal("WGL: Failed to create D3D11 device: %ls",
-               qUtf16Printable(QSystemError::windowsComString(hr)));
+        qFatal("WGL: Failed to create D3D11 device: %s",
+               logging::SystemErrorCodeToString(hr).c_str());
     }
 
     m_interopDevice = m_functions->wglDXOpenDeviceNV(m_device.Get());
     if (m_interopDevice == INVALID_HANDLE_VALUE) {
-        qWarning("WGL: Failed to open interop device: %ls",
-                 qUtf16Printable(QSystemError::windowsString()));
+        qWarning("WGL: Failed to open interop device: %s",
+                 logging::SystemErrorCodeToString(logging::GetLastSystemErrorCode()).c_str());
     }
 }
 
@@ -98,9 +98,9 @@ D3DSharedTexture::D3DSharedTexture(WGLHelper::WGLFunctions *wglFun, ID3D11Device
     Microsoft::WRL::ComPtr<ID3D11Texture2D> srcTexture;
     hr = device1->OpenSharedResource1(dxgiSharedHandle, IID_PPV_ARGS(&srcTexture));
     if (FAILED(hr)) {
-        qWarning("WGL: Failed to share D3D11 texture (%ls). This will result in failed rendering. "
+        qWarning("WGL: Failed to share D3D11 texture (%s). This will result in failed rendering. "
                  "Report the bug, and try restarting with QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu",
-                 qUtf16Printable(QSystemError::windowsComString(hr)));
+                 logging::SystemErrorCodeToString(hr).c_str());
         return;
     }
     Q_ASSERT(srcTexture);
@@ -186,8 +186,8 @@ void D3DSharedTexture::lockObject()
 
     bool status = m_wglFun->wglDXLockObjectsNV(m_interopDevice, 1, &m_glTextureHandle);
     if (!status) {
-        qWarning("WGL: Failed to lock shared texture: %ls",
-                 qUtf16Printable(QSystemError::windowsString()));
+        qWarning("WGL: Failed to lock shared texture: %s",
+                 logging::SystemErrorCodeToString(logging::GetLastSystemErrorCode()).c_str());
         return;
     }
 
@@ -203,8 +203,8 @@ void D3DSharedTexture::unlockObject()
 
     bool status = m_wglFun->wglDXUnlockObjectsNV(m_interopDevice, 1, &m_glTextureHandle);
     if (!status) {
-        qWarning("WGL: Failed to unlock shared texture: %ls",
-                 qUtf16Printable(QSystemError::windowsString()));
+        qWarning("WGL: Failed to unlock shared texture: %s",
+                 logging::SystemErrorCodeToString(logging::GetLastSystemErrorCode()).c_str());
         return;
     }
 
