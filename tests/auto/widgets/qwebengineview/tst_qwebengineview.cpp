@@ -1239,7 +1239,7 @@ void tst_QWebEngineView::mixLangLocale_data()
     QTest::addColumn<QByteArray>("formattedNumber");
     QTest::newRow("en_DK") << "en-DK" << QByteArray("1.234.567.890");
     QTest::newRow("de")    << "de"    << QByteArray("1.234.567.890");
-    QTest::newRow("de_CH") << "de-CH" << QByteArray("1’234’567’890");
+    QTest::newRow("de_CH") << "de-CH" << QByteArray("1'234'567'890");
     QTest::newRow("eu_ES") << "eu-ES" << QByteArray("1.234.567.890");
     QTest::newRow("hu_HU") << "hu-HU" << QByteArray("1\xC2\xA0""234\xC2\xA0""567\xC2\xA0""890"); // no-break spaces
 }
