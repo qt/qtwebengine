@@ -266,9 +266,13 @@ source_set("devtools_sources") {
     "//third_party/blink/public/mojom:mojom_platform",
     "//chrome/common:buildflags",
     "//components/compose:buildflags",
-    "//extensions/common:mojom",
     "//rlz/buildflags:buildflags",
     ]
+  if (enable_extensions) {
+    deps += [
+    "//extensions/common:mojom",
+    ]
+  }
   sources = [
      "//chrome/browser/devtools/features.cc",
      "//chrome/browser/devtools/features.h",
