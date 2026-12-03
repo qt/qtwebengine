@@ -391,42 +391,48 @@ qt_webengine_configure_check("flex"
 )
 qt_webengine_configure_check("pkg-config"
     MODULES QtWebEngine QtPdf
-    CONDITION NOT LINUX OR PkgConfig_FOUND
+    PLATFORM LINUX
+    CONDITION PkgConfig_FOUND
     MESSAGE "A pkg-config support is required."
     DOCUMENTATION "A pkg-config binary."
     TAGS LINUX_PLATFORM
 )
 qt_webengine_configure_check("glibc"
     MODULES QtWebEngine
-    CONDITION NOT LINUX OR TEST_glibc
+    PLATFORM LINUX
+    CONDITION TEST_glibc
     MESSAGE "A suitable version >= ${QT_CONFIGURE_CHECK_glibc_version} of glibc is required."
     DOCUMENTATION "Glibc library at least ${QT_CONFIGURE_CHECK_glibc_version} version or later."
     TAGS LINUX_PLATFORM
 )
 qt_webengine_configure_check("mesa-headers"
     MODULES QtWebEngine
-    CONDITION NOT LINUX OR TEST_khr
+    PLATFORM LINUX
+    CONDITION TEST_khr
     MESSAGE "Build requires Khronos development headers for build - see mesa/libegl1-mesa-dev"
     DOCUMENTATION "Mesa development headers."
     TAGS LINUX_PLATFORM
 )
 qt_webengine_configure_check("fontconfig"
     MODULES QtWebEngine
-    CONDITION NOT LINUX OR FONTCONFIG_FOUND
+    PLATFORM LINUX
+    CONDITION FONTCONFIG_FOUND
     MESSAGE "Build requires fontconfig."
     DOCUMENTATION "Fontconfig"
     TAGS LINUX_PKG_CONFIG
 )
 qt_webengine_configure_check("nss"
     MODULES QtWebEngine
-    CONDITION NOT LINUX OR NSS_FOUND
+    PLATFORM LINUX
+    CONDITION NSS_FOUND
     MESSAGE "Build requires nss >= ${QT_CONFIGURE_CHECK_nss_version}."
     DOCUMENTATION "Nss library is at least ${QT_CONFIGURE_CHECK_nss_version} version."
     TAGS LINUX_PLATFORM
 )
 qt_webengine_configure_check("dbus"
     MODULES QtWebEngine
-    CONDITION NOT LINUX OR DBUS_FOUND
+    PLATFORM LINUX
+    CONDITION DBUS_FOUND
     MESSAGE "Build requires dbus."
     DOCUMENTATION "Dbus"
     TAGS LINUX_PKG_CONFIG
@@ -504,7 +510,8 @@ qt_webengine_configure_check("gcc_for_pdf"
 
 qt_webengine_configure_check("android-ndk"
     MODULES QtPdf
-    CONDITION NOT ANDROID OR NOT CMAKE_ANDROID_NDK_VERSION
+    PLATFORM ANDROID
+    CONDITION NOT CMAKE_ANDROID_NDK_VERSION
         VERSION_LESS ${QT_CONFIGURE_CHECK_android_ndk_version}
     MESSAGE "Android NDK must be at least ${QT_CONFIGURE_CHECK_android_ndk_version}, found: ${CMAKE_ANDROID_NDK_VERSION}"
     DOCUMENTATION "Android NDK at least version ${QT_CONFIGURE_CHECK_android_ndk_version}"
@@ -513,7 +520,8 @@ qt_webengine_configure_check("android-ndk"
 
 qt_webengine_configure_check("android-ndk-api-level"
     MODULES QtPdf
-    CONDITION NOT ANDROID OR NOT ANDROID_NATIVE_API_LEVEL
+    PLATFORM ANDROID
+    CONDITION NOT ANDROID_NATIVE_API_LEVEL
         VERSION_LESS ${QT_CONFIGURE_CHECK_android_ndk_api_level_version}
     MESSAGE "Android NDK api level must be at least ${QT_CONFIGURE_CHECK_android_ndk_api_level_version}, found: ${ANDROID_NATIVE_API_LEVEL}"
     DOCUMENTATION "Android NDK api level at least version ${QT_CONFIGURE_CHECK_android_ndk_api_level_version}"
@@ -528,7 +536,8 @@ endif()
 
 qt_webengine_configure_check("windows-sdk"
     MODULES QtWebEngine
-    CONDITION NOT WIN32 OR sdk_minor GREATER_EQUAL ${QT_CONFIGURE_CHECK_windows_sdk_version}
+    PLATFORM WIN32
+    CONDITION sdk_minor GREATER_EQUAL ${QT_CONFIGURE_CHECK_windows_sdk_version}
     MESSAGE "Build requires Windows 11 SDK at least version 10.0.${QT_CONFIGURE_CHECK_windows_sdk_version}.0"
     DOCUMENTATION "Windows 11 SDK at least version 10.0.${QT_CONFIGURE_CHECK_windows_sdk_version}.0"
     TAGS WINDOWS_PLATFORM
@@ -541,7 +550,8 @@ endif()
 
 qt_webengine_configure_check("metal-toolchain"
     MODULES QtWebEngine
-    CONDITION NOT APPLE OR ${TEST_metal_toolchain}
+    PLATFORM APPLE
+    CONDITION ${TEST_metal_toolchain}
     MESSAGE "Build requires Metal Toolchain to be installed via 'xcodebuild -downloadComponent MetalToolchain'"
     DOCUMENTATION "Metal Toolchain needs to be installed"
     TAGS APPLE_PLATFORM
