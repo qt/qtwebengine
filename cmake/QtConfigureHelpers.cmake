@@ -124,12 +124,14 @@ function(qt_webengine_normalize_check name out_var)
     set(${out_var} "${name}" PARENT_SCOPE)
 endfunction()
 
-# Sets QT_CONFIGURE_CHECK_(check) according to CONDITION
+# Sets QT_CONFIGURE_CHECK_(check) according to CONDITION. If PLATFORM is given,
+# the check is done only on that platform, elsewhere it is set to OFF and
+# not reported.
 function(qt_webengine_configure_check check)
 
     qt_webengine_normalize_check("${check}" check)
     cmake_parse_arguments(PARSE_ARGV 1 arg
-        "OPTIONAL" "" "MODULES;MESSAGE;CONDITION;TAGS;DOCUMENTATION"
+        "OPTIONAL" "" "MODULES;MESSAGE;CONDITION;PLATFORM;TAGS;DOCUMENTATION"
     )
     _qt_internal_validate_all_args_are_parsed(arg)
 
@@ -148,12 +150,20 @@ function(qt_webengine_configure_check check)
             if("x${arg_CONDITION}" STREQUAL "x")
                 set(arg_CONDITION ON)
             endif()
-            if(NOT "x${arg_PLATFORM}" STREQUAL "x")
-                set(arg_CONDITION NOT ${arg_PLATFORM} OR ${arg_CONDITION})
+            set(platform ON)
+            if(DEFINED arg_PLATFORM)
+                qt_evaluate_config_expression(platform ${arg_PLATFORM})
             endif()
-            qt_evaluate_config_expression(result ${arg_CONDITION})
+            set(result ON)
+            if(platform)
+                qt_evaluate_config_expression(result ${arg_CONDITION})
+            endif()
             set(configure_checks_${module}_${check} ${result} PARENT_SCOPE)
-            set(QT_CONFIGURE_CHECK_${check} ${result} PARENT_SCOPE)
+            if(platform)
+                set(QT_CONFIGURE_CHECK_${check} ${result} PARENT_SCOPE)
+            else()
+                set(QT_CONFIGURE_CHECK_${check} OFF PARENT_SCOPE)
+            endif()
             if(NOT ${result})
                 if(NOT ${arg_OPTIONAL})
                     set(configure_checks_${module}_error ON PARENT_SCOPE)
@@ -196,7 +206,8 @@ macro(qt_webengine_configure_check_for_optional_unix lib condition)
     string(REGEX REPLACE "^.(.*)" "${first_letter}\\1" lib_cap "${lib}")
     qt_webengine_configure_check(${lib}
         MODULES QtWebEngine
-        CONDITION NOT UNIX OR ${condition}
+        PLATFORM UNIX
+        CONDITION ${condition}
         MESSAGE "No ${lib} library with version ${QT_CONFIGURE_CHECK_${lib}_version} or later. Using built-in one"
         DOCUMENTATION "${lib_cap} library version ${QT_CONFIGURE_CHECK_${lib}_version}
             or later. (optional, built-in used otherwise)"
