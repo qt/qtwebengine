@@ -292,7 +292,7 @@ def copyFile(src, dst, use_link = True, force_remove = False):
 
     try:
         if use_link:
-            os.link(src, dst)
+            os.link(src, dst, follow_symlinks=False)
         else:
             shutil.copy(src,dst)
         # Qt uses LF-only but Chromium isn't.
