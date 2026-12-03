@@ -287,7 +287,7 @@ def copyFile(src, dst, use_link = True, force_remove = False):
     if not os.path.isdir(dst_dir):
         os.makedirs(dst_dir)
 
-    if force_remove or os.path.exists(dst):
+    if (force_remove or os.path.exists(dst)) and os.path.lexists(dst):
         os.remove(dst)
 
     try:
