@@ -662,7 +662,7 @@ void tst_Accessibility::roles_data()
             << QString("<div role='tooltip'>a</div>") << 0 << QAccessible::ToolTip;
     QTest::newRow("ax::mojom::Role::kTree") << QString("<div role='tree'>a</div>") << 0 << QAccessible::Tree;
     QTest::newRow("ax::mojom::Role::kTreeGrid") << QString("<div role='treegrid'>a</div>") << 0 << QAccessible::Tree;
-    QTest::newRow("ax::mojom::Role::kTreeItem") << QString("<div role='treeitem'>a</div>") << 0 << QAccessible::TreeItem;
+    QTest::newRow("ax::mojom::Role::kTreeItem") << QString("<div role='tree'><div role='treeitem'>a</div></div>") << 1 << QAccessible::TreeItem;
     QTest::newRow("ax::mojom::Role::kVideo") << QString("<video><source src='test.mp4' type='video/mp4'></video>") << 1 << QAccessible::Animation;
     //QTest::newRow("ax::mojom::Role::kWindow"); // No mapping to ARIA role
 }
