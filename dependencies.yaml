@@ -1,13 +1,13 @@
 dependencies:
   ../qtdeclarative:
-    ref: eff418586b359dd803af18a6a27325b509eeb7d9
+    ref: 9726d6ec3db7d6ed3cbf2346caf3ac8345738de0
     required: true
   ../qtpositioning:
-    ref: b09d7f24d7443410ca0043becfb7fb63b31c843a
+    ref: 44b686e2c87473e5d82b3c752ff5a84326d6e36a
     required: false
   ../qttools:
-    ref: adaa0306d7173d1173dea13908d592fea17a20bd
+    ref: 90f30c399c05ec4f970fbe9c00076d2ff4751981
     required: false
   ../qtwebchannel:
-    ref: 9f42b6b47e8d3b1d6e8ec8e6b51a4ef2c4be0c6c
+    ref: bd4203b7a39831a8a4e8ca193e2a397c844b9ae5
     required: false
