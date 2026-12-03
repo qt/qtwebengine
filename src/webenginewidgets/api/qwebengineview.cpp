@@ -471,8 +471,8 @@ void QWebEngineViewPrivate::contextMenuRequested(QWebEngineContextMenuRequest *r
     m_contextRequest = request;
     switch (q_ptr->contextMenuPolicy()) {
     case Qt::DefaultContextMenu: {
-        QContextMenuEvent event(QContextMenuEvent::Mouse, request->position(),
-                                q_ptr->mapToGlobal(request->position()));
+        QContextMenuEvent event(request->position(), q_ptr->mapToGlobal(request->position()),
+                                Qt::NoModifier, QPointingDevice::primaryPointingDevice());
         q_ptr->contextMenuEvent(&event);
         return;
     }
@@ -481,8 +481,8 @@ void QWebEngineViewPrivate::contextMenuRequested(QWebEngineContextMenuRequest *r
         return;
     case Qt::ActionsContextMenu:
         if (q_ptr->actions().size()) {
-            QContextMenuEvent event(QContextMenuEvent::Mouse, request->position(),
-                                    q_ptr->mapToGlobal(request->position()));
+            QContextMenuEvent event(request->position(), q_ptr->mapToGlobal(request->position()),
+                                    Qt::NoModifier, QPointingDevice::primaryPointingDevice());
             QMenu::exec(q_ptr->actions(), event.globalPos(), 0, q_ptr);
         }
         return;

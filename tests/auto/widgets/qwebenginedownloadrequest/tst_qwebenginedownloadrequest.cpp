@@ -167,7 +167,8 @@ void tst_QWebEngineDownloadRequest::saveLink(QPoint linkPos)
     QSignalSpy menuSpy(m_view, &QWebEngineView::customContextMenuRequested);
     m_view->setContextMenuPolicy(Qt::CustomContextMenu);
     auto event1 =
-            new QContextMenuEvent(QContextMenuEvent::Mouse, linkPos, m_view->mapToGlobal(linkPos));
+            new QContextMenuEvent(linkPos, m_view->mapToGlobal(linkPos), Qt::NoModifier,
+                                  QPointingDevice::primaryPointingDevice());
     auto event2 = new QMouseEvent(QEvent::MouseButtonPress, linkPos, m_view->mapToGlobal(linkPos),
                                   Qt::RightButton, {}, {});
     auto event3 = new QMouseEvent(QEvent::MouseButtonRelease, linkPos, m_view->mapToGlobal(linkPos),
