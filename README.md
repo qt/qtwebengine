@@ -35,3 +35,12 @@ We welcome contributions to Qt! If you'd like to contribute, read the
 Qt WebEngine and Qt Pdf is available under various licenses. For details, check out the
 [license documentation](https://doc.qt.io/qtwebengine/qtwebengine-licensing.html).
 
+### Releasing
+Cumulative release notes are published in
+[qt/qtreleasenotes](https://code.qt.io/cgit/qt/qtreleasenotes.git/tree/qtwebengine).
+
+Overall release plan is documented in [Qt Webengine releasing documentation]
+https://doc.qt.io/qtwebengine/qwe-releases.html#release-schedules.
+
+Each release has a wiki page with the release plan. See [6.140] one from
+(https://wiki.qt.io/Qt_Webengine_6.140_Release).
