@@ -104,14 +104,21 @@
 
     \section1 Release schedules
 
-    A released version of Qt WebEngine is supported and maintained for around 3
-    months, i.e., a maximum of six major versions of Chromium. After this, users
-    should upgrade to the next maintained Qt WebEngine version. This migration
-    is needed for Qt WebEngine to keep in-taking new security fixes and use new
-    features in Chromium. The support and maintenance period for a given patch
-    release of Qt WebEngine is also capped by the end of support of a Qt LTS
-    release. After this point, users should upgrade to a newer Qt WebEngine and
-    use a new Qt release.
+    Qt WebEngine follows a regular release cadence: a new minor release
+    is made three times a year, and a new patch release approximately
+    once a month. Each minor release is based on a newer version of
+    Chromium, while patch releases deliver security fixes and other
+    updates from upstream Chromium.
+
+    A released minor version of Qt WebEngine is supported and maintained
+    until the next minor release becomes available, and in any case
+    for a maximum of six major versions of Chromium. After this, users
+    should upgrade to the next maintained Qt WebEngine version. This
+    migration is needed for Qt WebEngine to keep taking in new security
+    fixes and use new features in Chromium. The support and maintenance
+    period for a given patch release of Qt WebEngine is also capped by
+    the end of support of a Qt LTS release. After this point, users
+    should upgrade to a newer Qt WebEngine and use a new Qt release.
 
     \section1 Pre-built binaries
 
