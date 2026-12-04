@@ -10,6 +10,8 @@ qt_internal_add_test(tst_qpdfdocument
         Qt::PrintSupport
         Qt::Pdf
     TESTDATA
+        pdf-sample.destinations.pdf
+        pdf-sample.nonascii-destinations.pdf
         pdf-sample.protected.pdf
         pdf-sample.metadata.pdf
         rotated_text.pdf

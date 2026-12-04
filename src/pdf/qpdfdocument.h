@@ -15,6 +15,7 @@
 QT_BEGIN_NAMESPACE
 
 class QPdfDocumentPrivate;
+class QPdfLink;
 class QNetworkReply;
 
 class Q_PDF_EXPORT QPdfDocument : public QObject
@@ -92,6 +93,8 @@ public:
     Q_INVOKABLE int pageIndexForLabel(const QString &label);
 
     QAbstractListModel *pageModel();
+
+    QPdfLink namedDestination(const QString &name) const;
 
 #if QT_PDF_REMOVED_SINCE(6, 12)
     QImage render(int page, QSize imageSize, QPdfDocumentRenderOptions options);

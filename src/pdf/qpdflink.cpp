@@ -32,6 +32,11 @@ QPdfLink::QPdfLink(int page, QPointF location, qreal zoom)
 {
 }
 
+QPdfLink::QPdfLink(int page, QPointF location, qreal zoom, const QString &name)
+  : QPdfLink(new QPdfLinkPrivate(page, location, zoom, name))
+{
+}
+
 QPdfLink::QPdfLink(int page, QList<QRectF> rects, QString text,
                                    QString contextBefore, QString contextAfter)
     : QPdfLink(new QPdfLinkPrivate(page, std::move(rects), std::move(text),
@@ -62,7 +67,7 @@ bool QPdfLink::isValid() const
 
     This property holds the page number.
     If the link is a search result, it is the page number on which the result is found;
-    if the link is a hyperlink, it is the destination page number.
+    if the link is a hyperlink or named destination, it is the destination page number.
 */
 int QPdfLink::page() const
 {
@@ -72,9 +77,10 @@ int QPdfLink::page() const
 /*!
     \property QPdfLink::location
 
-    This property holds the location on the \l page, in units of points.
+    This property holds the location on the \l page, in units of points,
+    measured from the top-left corner of the page.
     If the link is a search result, it is the location where the result is found;
-    if the link is a hyperlink, it is the destination location.
+    if the link is a hyperlink or named destination, it is the destination location.
 */
 QPointF QPdfLink::location() const
 {
@@ -86,6 +92,8 @@ QPointF QPdfLink::location() const
 
     This property holds the suggested magnification level, where 1.0 means default scale
     (1 pixel = 1 point). If the link is a search result, this value is not used.
+    A link to a named destination or bookmark that does not specify a zoom level has a
+    zoom of \c 0, which means that the current zoom level should be kept.
 */
 qreal QPdfLink::zoom() const
 {
@@ -101,6 +109,18 @@ qreal QPdfLink::zoom() const
 QUrl QPdfLink::url() const
 {
     return d->url;
+}
+
+/*!
+    \property QPdfLink::name
+    \since 6.13
+
+    This property holds the name of a named destination filled in by
+    \l QPdfDocument::namedDestination(). For other kinds of links, the name is empty.
+*/
+QString QPdfLink::name() const
+{
+    return d->name;
 }
 
 /*!
@@ -177,6 +197,7 @@ QDebug operator<<(QDebug dbg, const QPdfLink &link)
     dbg << "QPdfLink(page=" << link.page()
         << " location=" << link.location()
         << " zoom=" << link.zoom()
+        << " name=" << link.name()
         << " contextBefore=" << link.contextBefore()
         << " contextAfter=" << link.contextAfter()
         << " rects=" << link.rectangles();

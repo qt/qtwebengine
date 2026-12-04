@@ -25,6 +25,7 @@ class QPdfLink
     Q_PROPERTY(QPointF location READ location)
     Q_PROPERTY(qreal zoom READ zoom)
     Q_PROPERTY(QUrl url READ url)
+    Q_PROPERTY(QString name READ name)
     Q_PROPERTY(QString contextBefore READ contextBefore)
     Q_PROPERTY(QString contextAfter READ contextAfter)
     Q_PROPERTY(QList<QRectF> rectangles READ rectangles)
@@ -45,6 +46,7 @@ public:
     Q_PDF_EXPORT QPointF location() const;
     Q_PDF_EXPORT qreal zoom() const;
     Q_PDF_EXPORT QUrl url() const;
+    Q_PDF_EXPORT QString name() const;
     Q_PDF_EXPORT QString contextBefore() const;
     Q_PDF_EXPORT QString contextAfter() const;
     Q_PDF_EXPORT QList<QRectF> rectangles() const;
@@ -53,6 +55,7 @@ public:
 
 private: // methods
     Q_PDF_EXPORT QPdfLink(int page, QPointF location, qreal zoom);
+    Q_PDF_EXPORT QPdfLink(int page, QPointF location, qreal zoom, const QString &name);
     QPdfLink(int page, QList<QRectF> rects, QString text,
              QString contextBefore, QString contextAfter);
     QPdfLink(QPdfLinkPrivate *d);

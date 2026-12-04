@@ -5,7 +5,10 @@
 #include <QtTest/QtTest>
 
 #include <QPainter>
+#include <functional>
+#include <QPdfBookmarkModel>
 #include <QPdfDocument>
+#include <QPdfPageNavigator>
 #include <QPrinter>
 #include <QDateTime>
 #include <QTemporaryFile>
@@ -13,6 +16,8 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
+
+using namespace Qt::StringLiterals;
 
 class tst_QPdfDocument: public QObject
 {
@@ -40,6 +45,8 @@ private slots:
     void getSelection();
     void getSelectionAtIndex_data();
     void getSelectionAtIndex();
+    void namedDestination();
+    void namedDestinationNonAscii();
 
 private:
     void consistencyCheck(QPdfDocument &doc) const;
@@ -476,6 +483,100 @@ void tst_QPdfDocument::getSelectionAtIndex()
     QCOMPARE(sel.text(), expectedText);
     QCOMPARE(sel.boundingRectangle().toRect(), expectedBounds);
     QCOMPARE(sel.bounds().size(), expectedPolygonCount);
+}
+
+void tst_QPdfDocument::namedDestination()
+{
+    QPdfDocument doc;
+
+    // a closed document does not contain named destinations
+    QVERIFY(!doc.namedDestination("Heading 1"_L1).isValid());
+
+    QCOMPARE(doc.load(QFINDTESTDATA("pdf-sample.destinations.pdf")), QPdfDocument::Error::None);
+
+    // locations are in points from the top-left corner of the (792pt high) page
+    struct Expected { const char *name; int page; QPoint location; };
+    const Expected expected[] = {
+        { "Heading 1", 0, QPoint(69, 792 - 687) },
+        { "Heading 2", 0, QPoint(69, 792 - 654) },
+        { "Heading 3", 1, QPoint(69, 792 - 720) },
+        { "Heading 4", 1, QPoint(69, 792 - 698) },
+    };
+    for (const auto &e : expected) {
+        const QPdfLink link = doc.namedDestination(QLatin1StringView(e.name));
+        QVERIFY(link.isValid());
+        QCOMPARE(link.name(), QLatin1StringView(e.name));
+        QCOMPARE(link.page(), e.page);
+        QCOMPARE(link.location().toPoint(), e.location);
+        QCOMPARE(link.zoom(), 0.0); // not specified: keep the current zoom
+    }
+
+    // the same destinations as seen through the bookmark model must agree
+    QPdfBookmarkModel bookmarks;
+    bookmarks.setDocument(&doc);
+    int matched = 0;
+    const std::function<void(const QModelIndex &)> visit = [&](const QModelIndex &parent) {
+        for (int row = 0; row < bookmarks.rowCount(parent); ++row) {
+            const QModelIndex idx = bookmarks.index(row, 0, parent);
+            const QString title = idx.data(int(QPdfBookmarkModel::Role::Title)).toString();
+            const QPdfLink link = doc.namedDestination(title);
+            QVERIFY2(link.isValid(), qPrintable(title));
+            QCOMPARE(link.page(), idx.data(int(QPdfBookmarkModel::Role::Page)).toInt());
+            QCOMPARE(link.location(), idx.data(int(QPdfBookmarkModel::Role::Location)).toPointF());
+            QCOMPARE(link.zoom(), idx.data(int(QPdfBookmarkModel::Role::Zoom)).toReal());
+            ++matched;
+            visit(idx);
+        }
+    };
+    visit(QModelIndex());
+    QCOMPARE(matched, 4);
+
+    // jumping to a destination goes to the right place and keeps the zoom
+    QPdfPageNavigator navigator;
+    navigator.jump(0, QPointF(), 2.0);
+    const QPdfLink target = doc.namedDestination("Heading 3"_L1);
+    navigator.jump(target);
+    QCOMPARE(navigator.currentPage(), 1);
+    QCOMPARE(navigator.currentLocation().toPoint(), QPoint(69, 792 - 720));
+    QCOMPARE(navigator.currentZoom(), 2.0);
+
+    // unknown and empty names give an invalid link
+    QVERIFY(!doc.namedDestination("No such destination"_L1).isValid());
+    QVERIFY(!doc.namedDestination(QString()).isValid());
+}
+
+void tst_QPdfDocument::namedDestinationNonAscii()
+{
+    QPdfDocument doc;
+    QCOMPARE(doc.load(QFINDTESTDATA("pdf-sample.nonascii-destinations.pdf")),
+             QPdfDocument::Error::None);
+
+    // name tree, keys are UTF-8 text strings with a BOM
+    QPdfLink link = doc.namedDestination(u"Übergröße"_s);
+    QVERIFY(link.isValid());
+    QCOMPARE(link.name(), u"Übergröße"_s);
+    QCOMPARE(link.page(), 0);
+    QCOMPARE(link.location().toPoint(), QPoint(72, 792 - 600));
+
+    link = doc.namedDestination(u"日本語"_s);
+    QVERIFY(link.isValid());
+    QCOMPARE(link.page(), 0);
+    // /FitH 500 has only a vertical position
+    QCOMPARE(link.location().toPoint(), QPoint(0, 792 - 500));
+
+    // old-style /Dests dictionary, raw UTF-8 key
+    link = doc.namedDestination(u"Ärger"_s);
+    QVERIFY(link.isValid());
+    QCOMPARE(link.location().toPoint(), QPoint(50, 792 - 100));
+    QCOMPARE(link.zoom(), 1.5);
+
+    // /XYZ null 300 null: vertical position only, no zoom
+    link = doc.namedDestination(u"Plain"_s);
+    QVERIFY(link.isValid());
+    QCOMPARE(link.location().toPoint(), QPoint(0, 792 - 300));
+    QCOMPARE(link.zoom(), 0.0);
+
+    QVERIFY(!doc.namedDestination(u"Übergrösse"_s).isValid());
 }
 
 QTEST_MAIN(tst_QPdfDocument)

@@ -186,9 +186,16 @@ void QPdfPageNavigator::clear()
     destination, call jump(page, location, zoom) instead, because in that
     case the QPdfLink object's \c rectangles cover the hyperlink origin
     location rather than the destination.
+
+    If \c destination.zoom is \c 0, currentZoom keeps its existing value.
 */
 void QPdfPageNavigator::jump(QPdfLink destination)
 {
+    if (qFuzzyIsNull(destination.zoom())) {
+        // like jump(page, location, zoom): zoom 0 means to keep the current zoom
+        destination.d.detach();
+        destination.d->zoom = currentZoom();
+    }
     const bool zoomChange = !qFuzzyCompare(destination.zoom(), currentZoom());
     const bool pageChange = (destination.page() != currentPage());
     const bool locationChange = (destination.location() != currentLocation());
