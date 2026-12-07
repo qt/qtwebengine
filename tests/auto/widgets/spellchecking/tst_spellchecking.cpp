@@ -16,8 +16,7 @@ public:
     void activateMenu(QWidget *widget, const QPoint &position)
     {
         QTest::mousePress(widget, Qt::RightButton, {}, position);
-        QContextMenuEvent evcont(position, mapToGlobal(position), Qt::NoModifier,
-                                 QPointingDevice::primaryPointingDevice());
+        QContextMenuEvent evcont(QContextMenuEvent::Mouse, position, mapToGlobal(position));
         event(&evcont);
         QTest::mouseRelease(widget, Qt::RightButton, {}, position);
     }
