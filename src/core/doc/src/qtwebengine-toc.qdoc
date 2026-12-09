@@ -11,6 +11,9 @@
     \list
     \li \l {Qt WebEngine Overview}{Overview}
     \li \l {Qt WebEngine Features}{Features}
+        \list
+        \li \l {qt_add_webengine_dictionary}{CMake: qt_add_webengine_dictionary()}
+        \endlist
     \li \l {Qt WebEngine Platform Notes}{Platform Notes}
     \li \l {Qt WebEngine Core}
         \list
@@ -30,6 +33,9 @@
     \li \l {Deploying Qt WebEngine Applications}
     \li \l {Porting from Qt WebKit to Qt WebEngine}
     \li \l {Changes to Qt WebEngine}{Upgrading from Qt 5}
+    \li \l {Qt WebEngine and Qt Pdf Releases}{Releases}
+    \li \l {Qt WebEngine Security Considerations}{Security Considerations}
+    \li \l {All Qt WebEngine and Qt Pdf modules}{All Extension Modules}
     \li \l {Qt WebEngine Licensing}
         \list
             \li \l{Chromium License}

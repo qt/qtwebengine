@@ -25,6 +25,7 @@ QT_BEGIN_NAMESPACE
     \brief The QWebEngineGlobalSettings namespace holds global settings of the web engine.
     \since 6.6
     \inmodule QtWebEngineCore
+    \ingroup qtwebengine-namespaces
 
     The QWebEngineGlobalSettings namespace holds global properties of the web engine.
 
