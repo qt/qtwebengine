@@ -3,12 +3,13 @@
 
 /*!
     \page qtpdf-index.html
-    \title Qt PDF
+    \title Qt Pdf
+    \keyword Qt PDF
 
     \brief Renders pages from PDF documents.
 
-    The Qt PDF module contains classes and functions for rendering
-    PDF documents in a Qt application. Qt PDF uses
+    The Qt Pdf module contains classes and functions for rendering
+    PDF documents in a Qt application. Qt Pdf uses
     \l{https://pdfium.googlesource.com/pdfium/}{PDFium}
     to parse and render PDF documents.
 
@@ -59,27 +60,27 @@
     \section1 Examples
 
     \list
-        \li \l{Qt PDF Examples}
+        \li \l{Qt Pdf Examples}
     \endlist
 
     \section1 API Reference
 
     \list
-        \li \l{Qt PDF C++ Classes}
+        \li \l{Qt Pdf C++ Classes}
         \li \l{Qt Quick PDF QML Types}
     \endlist
 
     \section1 Articles and Guides
     \list
-        \li \l{Qt PDF Platform Notes} {Platform Notes}
+        \li \l{Qt Pdf Platform Notes} {Platform Notes}
         \li \l{Qt WebEngine and Qt Pdf Releases}
     \endlist
 
     \section1 Licenses and Attributions
 
-    Qt PDF is available under commercial licenses from \l{The Qt Company}.
+    Qt Pdf is available under commercial licenses from \l{The Qt Company}.
     In addition, it is available under the
     \l{GNU Lesser General Public License, version 3}, or
     the \l{GNU General Public License, version 2}.
-    See \l{Qt PDF Licensing} for further details about this module.
+    See \l{Qt Pdf Licensing} for further details about this module.
 */

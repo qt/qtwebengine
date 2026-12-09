@@ -23,10 +23,10 @@
     and less driven by Qt Framework release cadence.
 
     There is another Qt Extensions module which uses Chromium as a 3rd party
-    dependency: \l [QtPDF]{Qt Pdf}. Qt Pdf uses \l {https://pdfium.googlesource.com/}{PDFium},
+    dependency: \l [QtPdf]{Qt Pdf}. Qt Pdf uses \l {https://pdfium.googlesource.com/}{PDFium},
     which is an open-source C++ PDF rendering engine embedded directly into the
-    Chromium project. The below sections cover the releasing of \l [QtPDF]{Qt Pdf}
-    as well, even if not explicitly mentioning it.
+    Chromium project. The below sections cover the releasing of Qt Pdf as well,
+    even if not explicitly mentioning it.
 
     Note that a release of Qt WebEngine also contain the Qt WebView plugin for Qt
     WebEngine.
@@ -136,11 +136,12 @@
     \section1 Qt Pdf in the new versioning and releasing
 
     All principles and rules in above sections apply to Qt Pdf as well. Certainly,
-    Qt PDF is a Qt Extension on it own and brings its own API, see
-    \l [QtPDF]{Qt Pdf}
+    Qt Pdf is a Qt Extension on it own and brings its own API, see
+    \l [QtPdf]{Qt Pdf}.
 
     \section1 Commercial support
 
     Terms and scope for commercial support for Qt WebEngine are the same as for
-    the Qt framework, see [link].
+    the Qt framework, see \l {Qt Releases#Commercial support}
+    {Qt Releases: commercial support}.
 */

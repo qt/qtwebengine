@@ -324,7 +324,7 @@
 
     \section1 Related Modules
 
-    You can use the \l{https://doc.qt.io/qt-6/qtpdf-index.html}{Qt PDF} module to render PDF files.
+    You can use the \l{https://doc.qt.io/qt-6/qtpdf-index.html}{Qt Pdf} module to render PDF files.
     Internally, the module is powered by \l{https://pdfium.googlesource.com/pdfium/}{PDFium},
     which is also used in Chromium.
 
