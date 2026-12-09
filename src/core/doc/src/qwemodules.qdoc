@@ -14,7 +14,7 @@
     released together due a close reliance on a shared Chromium third-party module.
 
     \grid
-        \griditem {qtpdf-index.html}{Qt PDF} {
+        \griditem {qtpdf-index.html}{Qt Pdf} {
             Classes and functions for rendering PDF documents on desktop platforms.
         }
         \griditem {qtwebengine-index.html}{Qt WebEngine} {

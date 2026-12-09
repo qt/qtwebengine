@@ -3,14 +3,14 @@
 
 /*!
     \page qtpdf-toc.html
-    \title Qt PDF module topics
+    \title Qt Pdf module topics
 
     The following list has links to all the individual topics (HTML files)
-    in the Qt PDF module.
+    in the Qt Pdf module.
 
     \list
-    \li \l {Qt PDF Platform Notes}{Platform Notes}
-    \li \l {Qt PDF Licensing}{Licensing}
+    \li \l {Qt Pdf Platform Notes}{Platform Notes}
+    \li \l {Qt Pdf Licensing}{Licensing}
     \endlist
 
 */

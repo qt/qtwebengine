@@ -71,7 +71,7 @@ void QQuickPdfDocument::classBegin()
     PdfDocument resolves it via QQmlContext::resolvedUrl(). You should
     typically ensure that the URL starts with a \c {file://} scheme, unless you
     mean to load the PDF file from resources, or it comes from some component
-    (such as \l {QtQuick.Controls::}{FileDialog}) that resolves it in advance.
+    (such as \l {QtQuick.Dialogs::}{FileDialog}) that resolves it in advance.
 */
 void QQuickPdfDocument::setSource(QUrl source)
 {

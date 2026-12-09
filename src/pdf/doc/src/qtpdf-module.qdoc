@@ -4,14 +4,14 @@
 
 /*!
     \module QtPdf
-    \title Qt PDF C++ Classes
+    \title Qt Pdf C++ Classes
     \brief Renders pages from PDF documents.
     \since 5.14
     \ingroup qtwebengine-modules
     \ingroup modules
 
-    The Qt PDF module contains classes and functions for rendering
-    PDF documents. Qt PDF uses
+    The Qt Pdf module contains classes and functions for rendering
+    PDF documents. Qt Pdf uses
     \l{https://pdfium.googlesource.com/pdfium/}{PDFium}
     to parse and render PDF documents.
 
