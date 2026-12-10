@@ -105,7 +105,7 @@ imagedirs += \
              images \
              ../../webenginequick/doc/images
 
-{navigation.homepage,navigation.hometitle} = "Qt WebEngine"
+{navigation.homepage,navigation.hometitle,navigation.landingtitle} = "Qt WebEngine"
 navigation.cppclassespage = "Qt WebEngine C++ Classes and Namespaces"
 navigation.qmltypespage = "Qt WebEngine QML Types"
 # Auto-generate navigation linking based on "Qt WebEngine module topics":

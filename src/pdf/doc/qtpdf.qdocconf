@@ -74,7 +74,7 @@ manifestmeta.thumbnail.names = "QtPdf/PDF Viewer Example"
 
 imagedirs   += images
 
-{navigation.homepage,navigation.hometitle} = "Qt Pdf"
+{navigation.homepage,navigation.hometitle,navigation.landingtitle} = "Qt Pdf"
 navigation.cppclassespage = "Qt Pdf C++ Classes"
 navigation.qmltypespage = "Qt Quick PDF QML Types"
 # Auto-generate navigation linking based on "Qt Pdf module topics":
