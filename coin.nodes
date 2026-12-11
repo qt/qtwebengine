@@ -21,6 +21,7 @@ macos-14-arm64-developer-build                ON              ON
 macos-14-x86_64-developer-build               ON              ON
 macos-26-arm64-developer-build                ON              ON
 macos-arm64-developer-build                   ON              ON
+macos-arm64                                   ON              ON
 macos-universal-on-arm64                      ON              ON
 macos-universal-on-x86_64                     ON              ON
 macos-x86_64-developer-build                  ON              ON
