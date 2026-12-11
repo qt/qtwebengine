@@ -40,6 +40,7 @@
 #include "ipc/ipc_channel_proxy.h"
 #include "extensions/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/self_owned_associated_receiver.h"
+#include "mojo/public/cpp/bindings/self_owned_receiver.h"
 #include "pdf/buildflags.h"
 #include "net/ssl/client_cert_identity.h"
 #include "net/ssl/client_cert_store.h"
@@ -51,6 +52,7 @@
 #include "services/network/public/mojom/websocket.mojom.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
+#include "third_party/blink/public/mojom/persistent_renderer_prefs.mojom.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_switches.h"
 #include "url/url_util_qt.h"
@@ -463,6 +465,20 @@ static void BindNetworkHintsHandler(content::RenderFrameHost *frame_host,
     network_hints::SimpleNetworkHintsHandlerImpl::Create(frame_host, std::move(receiver));
 }
 
+class PersistentRendererPrefsServiceQt : public blink::mojom::PersistentRendererPrefsService
+{
+public:
+    void SetViewSourceLineWrapping(bool) override { }
+};
+
+static void BindPersistentRendererPrefsService(
+        content::RenderFrameHost *,
+        mojo::PendingReceiver<blink::mojom::PersistentRendererPrefsService> receiver)
+{
+    mojo::MakeSelfOwnedReceiver(std::make_unique<PersistentRendererPrefsServiceQt>(),
+                                std::move(receiver));
+}
+
 #if BUILDFLAG(ENABLE_EXTENSIONS)
 static void BindMimeHandlerService(content::RenderFrameHost *frame_host,
                                    mojo::PendingReceiver<extensions::mime_handler::MimeHandlerService>
@@ -497,6 +513,8 @@ void ContentBrowserClientQt::RegisterBrowserInterfaceBindersForFrame(
     map->Add<content_settings::mojom::ContentSettingsManager>(
             base::BindRepeating(&BindContentSettingsManager));
     map->Add<network_hints::mojom::NetworkHintsHandler>(base::BindRepeating(&BindNetworkHintsHandler));
+    map->Add<blink::mojom::PersistentRendererPrefsService>(
+            base::BindRepeating(&BindPersistentRendererPrefsService));
 #if QT_CONFIG(webengine_spellchecker)
     map->Add<spellcheck::mojom::SpellCheckHost>(base::BindRepeating(
             [](content::RenderFrameHost *frame_host,

@@ -233,6 +233,7 @@ private Q_SLOTS:
     void viewSourceURL_data();
     void viewSourceURL();
     void viewSourceCredentials();
+    void viewSourceLineWrap();
     void proxyConfigWithUnexpectedHostPortPair();
     void registerProtocolHandler_data();
     void registerProtocolHandler();
@@ -3367,6 +3368,29 @@ void tst_QWebEnginePage::viewSourceURL()
     QCOMPARE(page.requestedUrl(), requestedUrl);
     QCOMPARE(page.title(), title);
     QVERIFY(!page.action(QWebEnginePage::ViewSource)->isEnabled());
+}
+
+void tst_QWebEnginePage::viewSourceLineWrap()
+{
+    QWebEngineProfile profile;
+    QWebEnginePage page(&profile);
+    QSignalSpy loadFinishedSpy(&page, &QWebEnginePage::loadFinished);
+
+    page.load(QUrl("view-source:qrc:/resources/test1.html"));
+    QTRY_COMPARE(loadFinishedSpy.size(), 1);
+    QVERIFY(loadFinishedSpy.at(0).at(0).toBool());
+
+    const QString checkbox = QStringLiteral("document.querySelector('.line-wrap-control input')");
+    QTRY_VERIFY(evaluateJavaScriptSync(&page, checkbox + " !== null").toBool());
+    QCOMPARE(evaluateJavaScriptSync(&page, checkbox + ".checked").toBool(), false);
+
+    evaluateJavaScriptSync(&page, checkbox + ".click()");
+    QCOMPARE(evaluateJavaScriptSync(&page, "document.querySelector('table').className").toString(),
+             QStringLiteral("line-wrap"));
+
+    // toggle back and check the if renderer is still responsive
+    evaluateJavaScriptSync(&page, checkbox + ".click()");
+    QCOMPARE(evaluateJavaScriptSync(&page, checkbox + ".checked").toBool(), false);
 }
 
 void tst_QWebEnginePage::viewSourceCredentials()
