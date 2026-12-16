@@ -1,5 +1,6 @@
 // Copyright (C) 2023 The Qt Company Ltd.
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+// Qt-Security score:significant reason:default
 
 #include "authenticator_request_client_delegate_qt.h"
 #include "authenticator_request_dialog_controller.h"
@@ -183,7 +184,7 @@ void AuthenticatorRequestClientDelegateQt::OnTransportAvailabilityEnumerated(
 
     // Start WebAuth UX
     // we may need to pass data as well. for SelectAccount and SupportPin it is not required,
-    // skipping that for the timebeing.
+    // skipping that for the time being.
     m_dialogController->startRequest(m_isConditionalRequest);
 }
 
