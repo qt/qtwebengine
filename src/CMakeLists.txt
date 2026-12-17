@@ -31,10 +31,13 @@ if(CMAKE_CROSSCOMPILING AND NOT IOS AND NOT MACOS AND NOT WIN32)
     set(hostBuildDir ${CMAKE_CURRENT_BINARY_DIR}/host)
     message(STATUS "Configuring host project in ${hostBuildDir}")
     execute_process(
-        COMMAND ${CMAKE_COMMAND}
+        COMMAND ${CMAKE_COMMAND} -E env
+                --unset=_QT_TOOLCHAIN_VARS_INITIALIZED
+                --unset=CMAKE_TOOLCHAIN_FILE
+            ${CMAKE_COMMAND}
             -S ${CMAKE_CURRENT_LIST_DIR}/host
             -B ${hostBuildDir}
-            -G ${CMAKE_GENERATOR}
+            "-G${CMAKE_GENERATOR}"
             "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
             "-DCMAKE_TOOLCHAIN_FILE=${QT_HOST_PATH_CMAKE_DIR}/Qt6/qt.toolchain.cmake"
             -DQT_USE_ORIGINAL_COMPILER=ON
